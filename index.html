@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Koyu Bordo & Siyah Gül Buketi</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030305;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    #scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #scene:active {
+      cursor: grabbing;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(3, 3, 5, 0) 48%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 2;
+    }
+
+    /* Minimal floating glassmorphism top-right controls */
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 7px;
+      z-index: 10;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(10, 8, 12, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 220, 226, 0.14);
+      white-space: nowrap;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 220, 226, 0.14);
+      background: rgba(20, 14, 18, 0.58);
+      color: rgba(242, 228, 230, 0.9);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn:hover {
+      background: rgba(120, 18, 36, 0.42);
+      border-color: rgba(255, 190, 204, 0.34);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 680px) {
+      .controls {
+        top: 12px;
+        right: 12px;
+        gap: 5px;
+        padding: 5px 6px;
+      }
+      .pill-btn {
+        font-size: 10px;
+        padding: 6px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+
+  <div class="controls">
+    <button class="pill-btn" id="musicBtn" type="button">🎵 Müzik</button>
+    <button class="pill-btn" id="replayBtn" type="button">↻ Tekrar Oynat</button>
+    <button class="pill-btn" id="pauseBtn" type="button">⏸ Duraklat</button>
+  </div>
+
+  <!-- Şarkıyı index.html ile aynı klasöre sarki.mp3 adıyla koy -->
+  <audio id="bgMusic" src="sarki.mp3" loop preload="auto"></audio>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+       * 1. MESSAGE & TIMELINE CONFIGURATION
+       * ========================================================= */
+      const letterMessage =
+        "Hayatım balım güzel karım sana sarf ettiğim cümlelere şu şekilde başlamayalı o kadar uzun zaman oldu ki çok garip hissettiriyor ne olursa olsun sebebi ben oldum her şeyin sorumlusu benim aramızın ne kadar kötüleştiğini ayrılma evresine kadar ilerlediğinin farkındayım sana çok kötülük ettim kötü davrandım belki de bu dediklerim hiçbir anlam sarf etmeyecek anlamını senin gözünde yitirdiği için bunu da biliyorum ama yine de ben seni çok seviyorum melikem bu hayatın, yılların bana kattığı tek ve en değerli şey sensin yeni bir yıla daha beraber giriyoruz sonu benim yüzümden kötü geçse de yine senle beraber olduğum için ve içinde sen olduğun için harika bir yıldı geçirdiğim yılların bir anlamı varsa sebebi sensin çünkü her zaman güzelleştirdin. Seninle beraber olduğum için çok mutluyum beni ben yapan kişi sensin bir hedefim varsa yine sebebi sensin çünkü o beni sana götürecek bir hedef. Sana yaşattığım bu zamanlar için çok özür dilerim beni belki de hiç affetmeyeceksin belki de yüzümü görmeyi istemeyeceksin ama ben değişeceğim ki değişiyorum bitanem küfürü hayatımdan çıkaracağım sana bir küfür sarf etmeyeceğim sen benim ruh eşimsin her şeyimsin şu hayatta senden üst hiçbir şeyim yok benim, bu sözlerim inandırıcılığı kalmadı ama yemin ederim ki kendimi değiştirmeye bunların hepsini kaldırmaya odaklanıp çabalayacağım. Bu yeni yıldan tek beklentim, isteğim benim değişeceğimi görmek istemen ve seni mutlu etmem başka da bir isteğim yok ben seninle mutluyum ve senli mutluyum bunları yazarken gözlerim doluyor olanlar için gerçekten özür dilerim beni nolur affet melike seni 279 kez hudutsuz seviyorum. Sana fiziksel hediye hazırlayamadığım için özür dilerim bir tık gecikecek ama halledeceğim umudum senin yanına gelirken hediyeleri de getirebiliyor olmak eğer getiremezsem lütfen affet çünkü sınav haftası bittiği gibi yanına gelmiş olacağım. Gerçekten garip bir ilişkideyiz birbirimizin her şeyini bilip üç senedir beraberken ilk kez buluşacağız ve ilk buluşma heyecanını yaşıyorum gerçekten her şeyin ilk olduğu buluşmanın olmasını istiyordum ama o kadar imkansız ki yan yana gelmemize bile şükrediyorum o bile olmasa seni hastane camından görsem bir ömür mutlu ederdi fiziki şekilde sonunda görebildim diye. Umarım beğenirsin seni her şeyden öte seviyorum her şeyim";
+
+      const T_HEART_END   = 1.6;
+      const T_ENV_END     = 3.4;
+      const T_PAPER_READY = 5.4;
+      const T_LETTER_END  = 90;
+      // Mektuptan sonra: zarf kapanır → kapalı göz → göz açılır → dağılır → buket
+      const T_STREAM_PEAK = T_LETTER_END + 15.0;
+      const T_BOUQUET_END = T_LETTER_END + 18.4;
+
+      const T_COUPLE      = T_BOUQUET_END + 4.5; // buketten sonra çift sahnesi (kısaltıldı)
+
+      const N = 100000; // 100k particles for velvety, high-detail roses
+
+      /* =========================================================
+       * 2. CANVAS & RESPONSIVE SCALING
+       * ========================================================= */
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, unit = 1;
+      const letterBox = { x: 0, y: 0, w: 320, h: 360 };
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        cx = W * 0.5;
+        cy = H * 0.5;
+        unit = Math.min(W, H) / 620;
+
+        const maxW = Math.min(W * 0.9, 680);
+        const maxH = Math.min(H * 0.82, 620);
+        letterBox.w = maxW;
+        letterBox.h = maxH;
+        letterBox.x = (W - maxW) * 0.5;
+        letterBox.y = (H - maxH) * 0.5;
+
+        build2DTargets();
+        buildEye();
+        paper = null;
+      }
+
+      /* =========================================================
+       * 3. MATH & EASING HELPERS
+       * ========================================================= */
+      function clamp01(v) {
+        return v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+
+      function easeOutCubic(t) {
+        const x = clamp01(t);
+        const m = 1 - x;
+        return 1 - m * m * m;
+      }
+
+      function easeInOutCubic(t) {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      let seed = 2792026;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+
+      /* =========================================================
+       * 4. TYPED ARRAYS (ZERO-GC PARTICLE STORAGE)
+       * ========================================================= */
+      const hx = new Float32Array(N); // Heart X
+      const hy = new Float32Array(N); // Heart Y
+      const ex = new Float32Array(N); // Envelope X
+      const ey = new Float32Array(N); // Envelope Y
+      const px = new Float32Array(N); // Paper X
+      const py = new Float32Array(N); // Paper Y
+      const sx = new Float32Array(N); // Stream X
+      const sy = new Float32Array(N); // Stream Y
+
+      const bx = new Float32Array(N); // 3D Bouquet X
+      const by = new Float32Array(N); // 3D Bouquet Y
+      const bz = new Float32Array(N); // 3D Bouquet Z
+      const br = new Uint8Array(N);   // Red
+      const bg = new Uint8Array(N);   // Green
+      const bb = new Uint8Array(N);   // Blue
+      const bsz = new Float32Array(N);// Size
+      const phase = new Float32Array(N);
+
+      // Direct 32-bit pixel buffer for ultra-fast 60 FPS rendering (zero fillRect / zero GC)
+      let imgData = null;
+      let buf32 = null;
+      let zBuf = null;
+      let bufW = 0, bufH = 0;
+
+      // Precomputed packed ABGR colors (little-endian) for every particle
+      const col32 = new Uint32Array(N);
+
+      function packABGR(r, g, b, a = 255) {
+        return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+      }
+
+      const COL_HEART_A = packABGR(255, 107, 129, 255);
+      const COL_HEART_B = packABGR(184, 20, 52, 255);
+      const COL_PAPER_A = packABGR(232, 216, 220, 255);
+      const COL_PAPER_B = packABGR(184, 157, 164, 255);
+      const BG_COL32    = packABGR(3, 3, 5, 255);
+
+      function ensurePixelBuffer() {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w !== bufW || h !== bufH || !imgData) {
+          bufW = w;
+          bufH = h;
+          imgData = ctx.createImageData(bufW, bufH);
+          buf32 = new Uint32Array(imgData.data.buffer);
+          zBuf = new Float32Array(bufW * bufH);
+        }
+      }
+
+      for (let i = 0; i < N; i++) {
+        phase[i] = rand() * Math.PI * 2;
+      }
+
+      /* =========================================================
+       * 5. BUILD 2D TARGETS (HEART, ENVELOPE, PAPER, STREAM)
+       * ========================================================= */
+      function build2DTargets() {
+        env.w = Math.min(W * 0.8, 420, H * 0.7); env.h = env.w * 0.64;
+        env.x = cx - env.w / 2; env.y = cy - env.h * 0.1;
+        const s = Math.min(W, H) * 0.0155;
+
+        for (let i = 0; i < N; i++) {
+          // Heart
+          const t = (i / N) * Math.PI * 2 + (rand() - 0.5) * 0.04;
+          const fill = Math.pow(rand(), 0.42);
+          const hxRaw = 16 * Math.pow(Math.sin(t), 3);
+          const hyRaw = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          hx[i] = cx + hxRaw * s * fill;
+          hy[i] = cy + hyRaw * s * fill;
+
+          // Parçacıklı zarf: gövde, katlar ve kapak
+          const ew = env.w, eh = env.h, r = rand();
+          let u = rand(), v = rand(), shade = 1, flap = -1;
+          if (r < 0.2) {                 // kapak
+            v = Math.sqrt(rand()); if (rand() < 0.2) v = 1 - Math.abs(u - 0.5) * 0.02;
+            u = 0.5 + (rand() - 0.5) * (1 - v);
+            if (rand() < 0.2) { v = rand(); u = rand() < 0.5 ? v / 2 : 1 - v / 2; shade = 1.45; }
+            else shade = 1.12;
+            flap = v; v = 0;
+          } else if (r < 0.34) {         // kat çizgileri ve kenarlar
+            const k = Math.floor(rand() * 6), a = rand(); shade = 1.45;
+            const L = [[0,0,.5,.56],[1,0,.5,.56],[0,1,.5,.56],[1,1,.5,.56],[0,1,1,1],[0,0,0,1]][k];
+            u = L[0] + (L[2] - L[0]) * a; v = L[1] + (L[3] - L[1]) * a;
+            if (k === 5 && rand() < 0.5) u = 1;
+          } else {                        // yüzeyler
+            const top = 0.56 * (1 - Math.abs(u - 0.5) * 2);
+            v = top + (1 - top) * v;
+            const side = Math.abs(u - 0.5) * 2 > Math.abs(v - 0.56) / 0.44;
+            shade = side ? 0.74 : 0.95;
+          }
+          eu[i] = u; eShade[i] = shade; eFlap[i] = flap;
+          ex[i] = env.x + u * ew;
+          ey[i] = env.y + v * eh;
+
+          // Paper card
+          if (i < N * 0.14) {
+            const side = Math.floor(rand() * 4);
+            const u2 = rand();
+            if (side === 0) { px[i] = letterBox.x + u2 * letterBox.w; py[i] = letterBox.y; }
+            else if (side === 1) { px[i] = letterBox.x + u2 * letterBox.w; py[i] = letterBox.y + letterBox.h; }
+            else if (side === 2) { px[i] = letterBox.x; py[i] = letterBox.y + u2 * letterBox.h; }
+            else { px[i] = letterBox.x + letterBox.w; py[i] = letterBox.y + u2 * letterBox.h; }
+          } else {
+            px[i] = letterBox.x + rand() * letterBox.w;
+            py[i] = letterBox.y + rand() * letterBox.h;
+          }
+
+          // Vertical cascading stream
+          sx[i] = cx + (rand() - 0.5) * Math.min(W * 0.55, 340);
+          sy[i] = cy + (rand() - 0.5) * H * 0.92;
+        }
+      }
+
+      /* =========================================================
+       * 6. BUILD 3D 11-ROSE BOUQUET (CLOSED SPIRAL BLACK & CRIMSON)
+       * ========================================================= */
+      function build3DBouquet() {
+        const roses = [
+          { x:  0.00, y: -0.28, z:  0.00, tiltX: -0.04, tiltZ:  0.00, scale: 1.06, black: false },
+          { x: -0.58, y: -0.08, z:  0.30, tiltX: -0.22, tiltZ: -0.34, scale: 0.98, black: true  },
+          { x:  0.58, y: -0.10, z:  0.28, tiltX: -0.20, tiltZ:  0.34, scale: 1.00, black: false },
+          { x: -0.46, y: -0.02, z: -0.42, tiltX:  0.26, tiltZ: -0.28, scale: 0.96, black: false },
+          { x:  0.46, y: -0.04, z: -0.42, tiltX:  0.24, tiltZ:  0.28, scale: 0.97, black: true  },
+          { x:  0.00, y:  0.10, z:  0.60, tiltX: -0.38, tiltZ:  0.00, scale: 0.99, black: false },
+          { x:  0.00, y:  0.06, z: -0.60, tiltX:  0.36, tiltZ: -0.02, scale: 0.95, black: true  },
+          { x: -0.92, y:  0.18, z: -0.08, tiltX: -0.10, tiltZ: -0.56, scale: 0.90, black: false },
+          { x:  0.92, y:  0.16, z: -0.08, tiltX: -0.08, tiltZ:  0.56, scale: 0.90, black: true  },
+          { x: -0.60, y:  0.28, z:  0.68, tiltX: -0.46, tiltZ: -0.38, scale: 0.88, black: true  },
+          { x:  0.60, y:  0.26, z:  0.68, tiltX: -0.46, tiltZ:  0.38, scale: 0.89, black: false }
+        ];
+
+        let idx = 0;
+        const rosePtsTotal = Math.floor(N * 0.78);
+        const rosePtsEach = Math.floor(rosePtsTotal / roses.length);
+
+        function putTilted(rose, lx, ly, lz, r, g, b, sz) {
+          if (idx >= N) return;
+          const sx = lx * rose.scale;
+          const sy = ly * rose.scale;
+          const szl = lz * rose.scale;
+
+          const cz = Math.cos(rose.tiltZ), snz = Math.sin(rose.tiltZ);
+          const x1 = sx * cz - sy * snz;
+          const y1 = sx * snz + sy * cz;
+          const z1 = szl;
+
+          const cxr = Math.cos(rose.tiltX), snx = Math.sin(rose.tiltX);
+          const x2 = x1;
+          const y2 = y1 * cxr - z1 * snx;
+          const z2 = y1 * snx + z1 * cxr;
+
+          bx[idx] = rose.x + x2;
+          by[idx] = rose.y + y2;
+          bz[idx] = rose.z + z2;
+          br[idx] = r;
+          bg[idx] = g;
+          bb[idx] = b;
+          bsz[idx] = sz;
+          idx++;
+        }
+
+        for (let ri = 0; ri < roses.length; ri++) {
+          const rose = roses[ri];
+          const calyxPts = 75;
+          const headPts = rosePtsEach - calyxPts;
+
+          // 1) Green calyx / sepals
+          for (let ci = 0; ci < 5; ci++) {
+            const cAng = (ci / 5) * Math.PI * 2 + ri * 0.4;
+            for (let k = 0; k < Math.floor(calyxPts / 5); k++) {
+              const u = rand();
+              const side = (rand() - 0.5) * 2 * (1 - u * 0.85);
+              const rCalyx = 0.045 + u * 0.14;
+              const yCalyx = 0.25 - u * 0.12 + Math.pow(u, 2) * 0.04;
+              const lx = Math.cos(cAng + side * 0.22) * rCalyx;
+              const lz = Math.sin(cAng + side * 0.22) * rCalyx;
+              putTilted(
+                rose, lx, yCalyx, lz,
+                26 + Math.floor(rand() * 18),
+                74 + Math.floor(rand() * 44),
+                30 + Math.floor(rand() * 18),
+                1.35
+              );
+            }
+          }
+
+          // 2) Gerçek gül yapısı: altın açıyla sarmal dizilen, kase biçimli yapraklar
+          const PETALS = 24;
+          const weights = [];
+          let total = 0;
+          for (let p = 0; p < PETALS; p++) { total += 0.45 + p / PETALS; weights.push(total); }
+          let p = 0;
+          for (let k = 0; k < headPts; k++) {
+            while (k > weights[p] / total * headPts && p < PETALS - 1) p++;
+            const t = p / (PETALS - 1);
+            const edge = rand() < 0.13;
+            const u = rand() * 2 - 1;
+            const v = edge ? 1 - rand() * 0.035 : Math.sqrt(rand());
+            const span = 4.2 - 2.1 * t;
+            const a = p * 2.39996 + ri + u * span * 0.5 * Math.pow(Math.sin(Math.min(v, 0.8) * 1.96), 0.5);
+            const round = Math.sqrt(Math.max(0, 1 - u * u * 0.8));
+            const top = 0.25 + 0.75 * round;
+            const lip = Math.pow(Math.max(0, v - 0.72) / 0.28, 2) * t * t;
+            const rad = 0.018 + (0.035 + 0.215 * Math.pow(t, 0.85)) * Math.pow(Math.sin(v * (2.35 - 0.55 * t)), 0.7)
+                        + lip * 0.065 + u * 0.012;
+            const h = v * top * (0.54 - 0.12 * t) - lip * 0.035;
+            const ly = 0.24 - h - (1 - t) * 0.035 * v;
+
+            const facing = Math.max(0, -Math.cos(a) * 0.45 - Math.sin(a) * 0.55);
+            let light = (0.26 + 0.8 * Math.pow(v, 1.7)) * (0.7 + 0.55 * facing) * (p % 2 ? 0.86 : 1.08);
+            light *= 0.95 + rand() * 0.1;
+            if (edge) light = 1.35 + 0.35 * facing;
+            const base = rose.black ? [58, 34, 52] : [152, 10, 34];
+            const hi = edge ? (rose.black ? [34, 22, 34] : [34, 14, 18]) : [0, 0, 0];
+            putTilted(rose, Math.cos(a) * rad, ly, Math.sin(a) * rad,
+              Math.min(255, base[0] * light + hi[0]) | 0,
+              Math.min(255, base[1] * light + hi[1]) | 0,
+              Math.min(255, base[2] * light + hi[2]) | 0, 1.5);
+          }
+        }
+
+        // Stems
+        const stemPts = Math.floor(N * 0.10);
+        const perStem = Math.floor(stemPts / roses.length);
+        for (let ri = 0; ri < roses.length; ri++) {
+          const rose = roses[ri];
+          const thornCount = 3;
+          const thornPts = 18;
+          const bodyPts = Math.max(10, perStem - thornCount * thornPts);
+
+          for (let k = 0; k < bodyPts && idx < N; k++) {
+            const t = rand();
+            const gatherY = 0.72;
+            const endY = 1.68;
+            let x, y, z;
+            const sway = Math.sin(t * Math.PI) * 0.035;
+            if (t < 0.65) {
+              const tt = t / 0.65;
+              x = rose.x * (1 - tt) + rose.x * 0.08 * tt + sway * (ri % 2 === 0 ? 1 : -1);
+              y = (rose.y + 0.24) * (1 - tt) + gatherY * tt;
+              z = rose.z * (1 - tt) + rose.z * 0.08 * tt;
+            } else {
+              const tt = (t - 0.65) / 0.35;
+              x = rose.x * 0.08 + rose.x * 0.13 * tt;
+              y = gatherY * (1 - tt) + endY * tt;
+              z = rose.z * 0.08 + rose.z * 0.13 * tt;
+            }
+            const ang = rand() * Math.PI * 2;
+            const rad = 0.020 + rand() * 0.015;
+            const shade = 0.75 + 0.35 * (1 - t);
+            bx[idx] = x + Math.cos(ang) * rad;
+            by[idx] = y;
+            bz[idx] = z + Math.sin(ang) * rad;
+            br[idx] = Math.min(255, Math.floor((24 + rand() * 18) * shade));
+            bg[idx] = Math.min(255, Math.floor((76 + rand() * 44) * shade));
+            bb[idx] = Math.min(255, Math.floor((28 + rand() * 18) * shade));
+            bsz[idx] = 1.45;
+            idx++;
+          }
+
+          for (let ti = 0; ti < thornCount; ti++) {
+            const tt = 0.20 + ti * 0.22;
+            const baseX = rose.x * (1 - tt) + rose.x * 0.08 * tt;
+            const baseY = (rose.y + 0.24) * (1 - tt) + 0.72 * tt;
+            const baseZ = rose.z * (1 - tt) + rose.z * 0.08 * tt;
+            const tAng = ri * 1.3 + ti * 2.1;
+            for (let k = 0; k < thornPts && idx < N; k++) {
+              const u = rand();
+              const out = 0.022 + u * 0.052;
+              bx[idx] = baseX + Math.cos(tAng) * out;
+              by[idx] = baseY + u * 0.025;
+              bz[idx] = baseZ + Math.sin(tAng) * out;
+              br[idx] = 64 + Math.floor(rand() * 24);
+              bg[idx] = 36 + Math.floor(rand() * 18);
+              bb[idx] = 28 + Math.floor(rand() * 12);
+              bsz[idx] = 1.4;
+              idx++;
+            }
+          }
+        }
+
+        // Gerçekçi gül yaprakları
+        const leafCount = 13;
+        const perLeaf = Math.floor(N * 0.11 / leafCount);
+        for (let li = 0; li < leafCount; li++) {
+          const az = (li / leafCount) * Math.PI * 2 + (rand() - 0.5) * 0.3;
+          const ca = Math.cos(az), sa = Math.sin(az);
+          const start = 0.56 + (li % 2) * 0.14;
+          const len = 0.56 + rand() * 0.16;
+          const base = 0.2 + (li % 3) * 0.1;
+          const twist = (rand() - 0.5) * 0.7;
+          const tone = 0.85 + rand() * 0.3;
+          for (let k = 0; k < perLeaf && idx < N; k++, idx++) {
+            const stalk = k < perLeaf * 0.07;
+            const edge = !stalk && rand() < 0.14;
+            const u = rand();
+            let side = rand() * 2 - 1;
+            if (edge) side = Math.sign(side) * (0.94 + rand() * 0.06);
+            const tooth = 1 - 0.13 * ((u * 13) % 1) * Math.pow(Math.abs(side), 6);
+            const width = stalk ? 0.008 : 0.25 * len / 0.64 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.85) * (1 - 0.25 * u * u) * tooth;
+            const mid = !stalk && Math.abs(side) * width < 0.008;
+            const vein = !stalk && Math.abs(((u - Math.abs(side) * 0.2) * 6 + 6) % 1 - 0.5) < 0.07 && Math.abs(side) < 0.82;
+            const r0 = stalk ? 0.1 + u * (start - 0.1) : start + u * len;
+            const across = side * width;
+            bx[idx] = ca * r0 - sa * across;
+            bz[idx] = sa * r0 + ca * across;
+            by[idx] = stalk ? 0.42 + (base - 0.42) * u
+                    : base + Math.sin(u * 2.6) * -0.07 + u * u * 0.14 - Math.abs(across) * 0.3 + across * twist;
+            let light = tone * (side > 0 ? 1.12 : 0.78) * (0.75 + 0.4 * Math.sin(u * 3)) * (0.93 + rand() * 0.14);
+            if (mid || stalk) light = 1.7 * tone; else if (vein) light *= 1.4; else if (edge) light *= 1.25;
+            br[idx] = Math.min(255, 24 * light);
+            bg[idx] = Math.min(255, 76 * light);
+            bb[idx] = Math.min(255, 36 * light);
+            bsz[idx] = 1.5;
+          }
+        }
+
+        // Ribbon band around stems
+        while (idx < N) {
+          const ang = rand() * Math.PI * 2;
+          const ry = 0.62 + rand() * 0.22;
+          const rr = 0.165 + Math.sin(ang * 2) * 0.012;
+          bx[idx] = Math.cos(ang) * rr;
+          by[idx] = ry;
+          bz[idx] = Math.sin(ang) * rr;
+          br[idx] = 92 + Math.floor(rand() * 36);
+          bg[idx] = 16 + Math.floor(rand() * 16);
+          bb[idx] = 32 + Math.floor(rand() * 20);
+          bsz[idx] = 1.6;
+          idx++;
+        }
+
+        for (let i = 0; i < N; i++) {
+          col32[i] = packABGR(br[i], bg[i], bb[i], 255);
+        }
+      }
+
+      /* =========================================================
+       * 7. AMBIENT DRIFTING PETALS
+       * ========================================================= */
+      const ambientPetals = [];
+
+      function initPetals() {
+        ambientPetals.length = 0;
+        const count = 26;
+        for (let i = 0; i < count; i++) {
+          ambientPetals.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 14,
+            vy: 14 + Math.random() * 24,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 1.1,
+            sz: 3 + Math.random() * 4.5,
+            dark: Math.random() < 0.42
+          });
+        }
+      }
+
+      function drawAmbientPetals(dt, t) {
+        for (let i = 0; i < ambientPetals.length; i++) {
+          const p = ambientPetals[i];
+          p.y += p.vy * dt;
+          p.x += (p.vx + Math.sin(t * 0.9 + i) * 10) * dt;
+          p.rot += p.vrot * dt;
+          if (p.y > H + 20) {
+            p.y = -18;
+            p.x = Math.random() * W;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.dark ? "rgba(38, 22, 34, 0.55)" : "rgba(130, 18, 38, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.sz, p.sz * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* 8. MEKTUP: KIRMIZIDAN BEYAZA ZARF + İÇİNDEN ÇIKAN YAZILI KAĞIT */
+      let paper = null;
+      function wrapText(g, text, maxW) {
+        const lines = []; let cur = "";
+        for (const w of text.split(" ")) {
+          const test = cur ? cur + " " + w : w;
+          if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+      function makePaper() {
+        const w = letterBox.w, h = letterBox.h, k = Math.min(2, window.devicePixelRatio || 1);
+        paper = document.createElement("canvas");
+        paper.width = w * k; paper.height = h * k;
+        const g = paper.getContext("2d");
+        g.scale(k, k);
+        const bgd = g.createRadialGradient(w/2, h/2, 20, w/2, h/2, Math.max(w, h) * 0.75);
+        bgd.addColorStop(0, "#fffaf0"); bgd.addColorStop(1, "#ead9c2");
+        g.fillStyle = bgd; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < w * h / 90; i++) {
+          g.fillStyle = "rgba(120,80,50," + Math.random() * 0.09 + ")";
+          g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+        }
+        g.strokeStyle = "rgba(122,24,42,.55)"; g.lineWidth = 1.2; g.strokeRect(8, 8, w-16, h-16);
+        g.lineWidth = 0.5; g.strokeRect(12, 12, w-24, h-24);
+        g.fillStyle = "#7a182a";
+        for (const [x, y] of [[12,12],[w-12,12],[12,h-12],[w-12,h-12]]) {
+          g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+        }
+        const inner = w - 44;
+        let fs = 16, lines;
+        do {
+          g.font = `italic ${fs}px Georgia, "Times New Roman", serif`;
+          lines = wrapText(g, letterMessage, inner);
+          fs -= 0.25;
+        } while (lines.length * (fs + 0.25) * 1.42 > h - 44 && fs > 6);
+        const lh = (fs + 0.25) * 1.42;
+        g.fillStyle = "#2a1015"; g.textBaseline = "top";
+        lines.forEach((l, i) => g.fillText(l, 22, (h - lines.length * lh) / 2 + i * lh));
+      }
+
+      const mix = (a, b, t) => a + (b - a) * t;
+      const env = { x: 0, y: 0, w: 300, h: 190 };
+      const eu = new Float32Array(N), eShade = new Float32Array(N), eFlap = new Float32Array(N);
+      const soft = (a, b, t) => { const k = clamp01((t - a) / (b - a)); return k * k * k * (k * (k * 6 - 15) + 10); };
+      const rect = { x: 0, y: 0, w: 0, h: 0, grow: 0 };
+      const part = { x: 0, y: 0, z: 0, c: 0 };
+
+      function updatePaperRect() {
+        const shrink = soft(T_LETTER_END, T_LETTER_END + 1.1, elapsed);
+        const sink = soft(T_LETTER_END + 0.7, T_LETTER_END + 1.7, elapsed);
+        const rise = soft(7.4, 10.4, elapsed) * (1 - sink), grow = soft(9.8, 12.4, elapsed) * (1 - shrink);
+        const sc = env.w * 0.84 / letterBox.w;
+        const w = mix(letterBox.w * sc, letterBox.w, grow), h = mix(letterBox.h * sc, letterBox.h, grow);
+        const inside = env.y + env.h * 0.6;
+        const out = Math.max(40, env.y - Math.min(letterBox.h * sc * 0.72, env.h));
+        rect.w = w; rect.h = h; rect.grow = grow;
+        rect.x = cx - w / 2;
+        rect.y = mix(mix(inside, out, rise), letterBox.y, grow);
+      }
+      const pocket = (x) => env.y + env.h * 0.56 * Math.max(0, 1 - Math.abs(x - cx) / (env.w / 2)) + rect.grow * H;
+
+      function rgb(r, g, b, dim) {
+        return packABGR(mix(3, r, dim) | 0, mix(3, g, dim) | 0, mix(5, b, dim) | 0);
+      }
+
+      function letterParticle(i) {
+        const d = phase[i] / 6.283;
+        const form = soft(T_HEART_END + d * 0.7, T_HEART_END + 1.7 + d * 0.7, elapsed);
+        const pulse = 1 + Math.sin(elapsed * 4.5) * 0.035 * (1 - form);
+        const isPaper = i % 3 === 0;
+        let tx, ty, z = -0.5;
+
+        if (isPaper) {
+          tx = rect.x + (px[i] - letterBox.x) / letterBox.w * rect.w + Math.sin(phase[i] * 7) * 2;
+          ty = rect.y + (py[i] - letterBox.y) / letterBox.h * rect.h + Math.cos(phase[i] * 5) * 2;
+          z = -0.3;
+        } else {
+          tx = ex[i]; ty = ey[i];
+          const fv = eFlap[i];
+          if (fv >= 0) {
+            const open = soft(6.2, 7.8, elapsed);
+            ty = env.y + fv * env.h * 0.58 * (1 - 2 * open);
+            z = open < 0.5 ? -0.6 : 0.2;
+          }
+          const melt = soft(9.8 + d * 0.9, 11.9 + d * 0.9, elapsed);
+          tx = mix(tx, px[i], melt) + Math.sin(phase[i] * 3 + elapsed) * 30 * melt * (1 - melt);
+          ty = mix(ty, py[i], melt);
+        }
+
+        const x0 = cx + (hx[i] - cx) * pulse, y0 = cy + (hy[i] - cy) * pulse;
+        const swirl = Math.sin(form * Math.PI) * 14;
+        part.x = mix(x0, tx, form) + Math.cos(phase[i] * 2) * swirl;
+        part.y = mix(y0, ty, form) + Math.sin(phase[i] * 2) * swirl;
+        part.z = z;
+
+        const start = 4.0 + eu[i] * 1.4 + d * 0.5;
+        const white = soft(start, start + 1.4, elapsed);
+        const glow = Math.sin(white * Math.PI) * 45;
+        const k = isPaper ? 1 : eShade[i];
+        const red = i % 5 === 0 ? 1.3 : 1;
+        const r = Math.min(255, mix(175 * red * k, 232 * Math.min(1.1, k), white) + glow);
+        const g = Math.min(255, mix(22 * red * k, 216 * Math.min(1.1, k), white) + glow);
+        const b = Math.min(255, mix(48 * red * k, 214 * Math.min(1.1, k), white) + glow);
+        part.c = rgb(r, g, b, 1);
+
+        if (isPaper && form > 0.98 && part.y > pocket(part.x)) part.z = 5;
+      }
+
+      function drawLetterScene() {
+        if (elapsed < 7.4 || elapsed >= T_LETTER_END + 1.8) return;
+        if (!paper) makePaper();
+        const alpha = soft(7.5, 9.6, elapsed) * (1 - soft(T_LETTER_END + 1.3, T_LETTER_END + 1.8, elapsed));
+        ctx.save();
+        if (rect.grow < 0.999) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, pocket(W));
+          ctx.lineTo(env.x + env.w, pocket(env.x + env.w));
+          ctx.lineTo(cx, pocket(cx));
+          ctx.lineTo(env.x, pocket(env.x));
+          ctx.lineTo(0, pocket(0));
+          ctx.closePath(); ctx.clip();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = "rgba(255,225,215,.45)"; ctx.shadowBlur = 28;
+        ctx.drawImage(paper, rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
+        if (rect.grow >= 1 && elapsed < T_LETTER_END) {
+          ctx.fillStyle = "rgba(255,230,232," + 0.75 * soft(12.4, 14, elapsed) + ")";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "12px Georgia, serif";
+          ctx.fillText("Okuduysan buraya dokun", cx, Math.min(H - 14, letterBox.y + letterBox.h + 22));
+        }
+      }
+
+      /* 8b. KAHVERENGİ GÖZ (tamamı partikül) */
+      const eyeKind = new Uint8Array(N);
+      const eyeX = new Float32Array(N), eyeY = new Float32Array(N), eyeV = new Float32Array(N);
+      const eyeLen = new Float32Array(N), eyeZ = new Float32Array(N);
+      const eyeCol = new Uint32Array(N);
+      let eyeR = 200;
+
+      const arch = (x) => Math.max(0, 1 - x * x);
+      const lidTop  = (x) => -0.47 * Math.pow(arch(x), 0.8) * (1 - 0.12 * x) - 0.04 * x;
+      const lidBot  = (x) =>  0.31 * Math.pow(arch(x), 0.95) * (1 + 0.1 * x) - 0.04 * x;
+      const lidShut = (x) =>  0.15 * Math.pow(arch(x), 0.9) - 0.04 * x;
+
+      function buildEye() {
+        eyeR = Math.min(W * 0.34, H * 0.3, 235);
+        const tone = (r, g, b, l) => packABGR(Math.min(255, r * l) | 0, Math.min(255, g * l) | 0, Math.min(255, b * l) | 0);
+        const grain = () => 0.9 + rand() * 0.2;
+
+        for (let i = 0; i < N; i++) {
+          const k = rand();
+          let kind = 0, x = 0, y = 0, v = 0, len = 0, z = 0, c = 0;
+
+          if (k < 0.12 && rand() < 0.42) {
+            kind = 5;
+            const t = rand();
+            x = -1.02 + t * 2.1 + (rand() - 0.5) * 0.07;
+            y = -0.8 - 0.2 * Math.sin(t * Math.PI * 0.72) + (rand() - 0.5) * 0.17 * (1 - 0.68 * t) + 0.07 * t * t;
+            c = tone(24, 16, 14, 0.7 + 0.5 * rand()); z = -0.3;
+          } else if (k < 0.12) {
+            kind = 5;
+            const t = rand(), s2 = rand() * 2 - 1;
+            x = -1.08 + t * 2.22;
+            y = -0.8 - 0.2 * Math.sin(t * Math.PI * 0.72) + 0.07 * t * t + s2 * 0.16;
+            const fade = Math.min(1, (1 - s2 * s2) * 1.5) * Math.min(1, Math.sin(Math.PI * t) * 2.5);
+            c = tone(204, 140, 114, (0.02 + 0.86 * fade) * grain()); z = 0.3;
+          } else if (k < 0.29) {
+            const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
+            x = Math.cos(a) * d * 0.37; y = -0.07 + Math.sin(a) * d * 0.37;
+            const fiber = 1 + 0.2 * Math.sin(a * 37 + Math.sin(d * 9) * 2) + 0.14 * Math.sin(a * 71 - d * 14);
+            const lidShade = 0.5 + 0.5 * clamp01((y - lidTop(x)) / 0.2);
+            if (d < 0.4) { c = tone(14, 7, 4, grain() * (d > 0.36 ? 1.8 : 1)); z = 0.05; }
+            else {
+              const m = clamp01((d - 0.4) / 0.6), rim = clamp01((d - 0.82) / 0.18);
+              const glow = 1 + 0.45 * Math.max(0, Math.sin(a)) * Math.sin(m * Math.PI);
+              const l = fiber * glow * lidShade * grain() * (1 - 0.68 * rim);
+              c = tone(142 - 62 * m, 80 - 38 * m, 36 - 18 * m, l); z = 0.1;
+            }
+            const h1 = Math.hypot(x + 0.11, y + 0.17), h2 = Math.hypot(x - 0.13, y - 0.07);
+            if (h1 < 0.065 || h2 < 0.028) { c = tone(255, 248, 240, h1 < 0.065 ? 1 : 0.8); z = -0.2; }
+          } else if (k < 0.52) {
+            do {
+              x = rand() * 2 - 1;
+              y = lidTop(x) + rand() * (lidBot(x) - lidTop(x));
+            } while (Math.hypot(x, y + 0.07) < 0.365);
+            const lidShade = 0.42 + 0.58 * clamp01((y - lidTop(x)) / 0.2);
+            const l = (1 - 0.5 * Math.pow(Math.abs(x), 2.2)) * lidShade * grain();
+            const pink = clamp01((-x - 0.72) / 0.28);
+            c = tone(226, 214 - 80 * pink, 208 - 80 * pink, l); z = 0.2;
+          } else if (k < 0.58) {
+            if (rand() < 0.74) {
+              kind = 6; x = -0.97 + rand() * 1.94;
+              v = rand() * (0.022 + 0.07 * Math.pow(clamp01((x + 1) / 1.9), 1.6));
+              c = tone(24, 11, 14, grain());
+            } else {
+              kind = 7; const t = rand(); eyeY[i] = t;
+              x = 0.84 + t * 0.38; v = rand() * 0.085 * (1 - t);
+              c = tone(24 + 62 * t, 11 + 36 * t, 14 + 46 * t, grain());
+            }
+            z = -0.38;
+          } else if (k < 0.73) {
+            kind = 1; x = (rand() * 2 - 1) * 1.04; v = rand();
+            const fold = Math.exp(-Math.pow((v - 0.66) / 0.05, 2));
+            const fade = 1 - 0.85 * clamp01((Math.abs(x) - 0.78) / 0.26);
+            const l = fade * (0.62 + 0.42 * Math.sin(v * Math.PI * 0.9)) * (1 - 0.45 * fold)
+                      * (1 - 0.62 * Math.pow(Math.min(1, Math.abs(x)), 3)) * (1 - 0.6 * clamp01((v - 0.75) / 0.25)) * grain();
+            c = v < 0.07 ? tone(36, 16, 12, grain()) : tone(204, 140, 114, l); z = -0.1;
+          } else if (k < 0.82) {
+            kind = 2; x = (rand() * 2 - 1) * 1.04; v = rand();
+            const l = (1 - 0.85 * clamp01((Math.abs(x) - 0.78) / 0.26)) * (0.9 - 0.75 * v) * (1 - 0.6 * Math.pow(Math.min(1, Math.abs(x)), 3)) * grain();
+            c = v < 0.07 ? tone(214, 142, 128, 0.95 * grain()) : tone(176, 114, 94, l); z = -0.1;
+          } else if (k < 0.92) {
+            kind = 3;
+            const j = Math.floor(rand() * 46), t = rand();
+            const root = -0.94 + (j / 45) * 1.88;
+            len = (0.12 + 0.16 * Math.pow(arch(root * 0.85 - 0.12), 0.8)) * (0.55 + 0.45 * Math.abs(Math.sin(j * 12.9898)));
+            x = root + (root * 0.95 + 0.1) * len * t * (0.35 + 1.25 * t) + Math.sin(j * 7.13) * 0.03 * t + (rand() - 0.5) * 0.03 * (1 - t);
+            eyeY[i] = root; v = t;
+            c = tone(34, 17, 11, (0.8 + 0.7 * t * t) * grain()); z = -0.4;
+          } else if (k < 0.94) {
+            kind = 4;
+            const j = Math.floor(rand() * 44), t = rand();
+            const root = -0.82 + (j / 43) * 1.66;
+            len = 0.04 + 0.055 * arch(root);
+            x = root + root * len * t; eyeY[i] = root; v = t;
+            c = tone(80, 50, 38, grain()); z = -0.35;
+          } else {
+            kind = 5;
+            const t = rand();
+            x = -1.02 + t * 2.1 + (rand() - 0.5) * 0.09;
+            const thick = 0.18 * (1 - 0.68 * t);
+            y = -0.8 - 0.2 * Math.sin(t * Math.PI * 0.72) + (rand() - 0.5) * thick + 0.07 * t * t;
+            c = tone(26, 17, 15, (0.6 + 0.7 * rand())); z = -0.3;
+          }
+          eyeKind[i] = kind; eyeX[i] = x; if (kind < 3 || kind === 5) eyeY[i] = y;
+          eyeV[i] = v; eyeLen[i] = len; eyeZ[i] = z; eyeCol[i] = c;
+        }
+      }
+
+      const eyePt = { x: 0, y: 0, z: 0, c: 0, hidden: false };
+      function eyeParticle(i, open) {
+        const kind = eyeKind[i];
+        let x = eyeX[i], y = eyeY[i];
+        eyePt.hidden = false;
+        if (kind === 0) {
+          const top = mix(lidShut(x), lidTop(x), open), bot = mix(lidShut(x), lidBot(x), open);
+          eyePt.hidden = y < top || y > bot;
+        } else if (kind === 1) {
+          const edge = mix(lidShut(x), lidTop(x), open);
+          y = mix(edge, lidTop(x) - 0.27 - 0.03 * open, eyeV[i]);
+        } else if (kind === 2) {
+          const edge = mix(lidShut(x), lidBot(x), open);
+          y = edge + eyeV[i] * (0.27 - 0.03 * open);
+        } else if (kind === 3) {
+          const root = eyeY[i], t = eyeV[i];
+          y = mix(lidShut(root), lidTop(root), open) + eyeLen[i] * mix(t * 0.85 - t * t * 0.25, -t * 1.05 + t * t * 0.2, open);
+        } else if (kind === 4) {
+          const root = eyeY[i];
+          y = mix(lidShut(root), lidBot(root), open) + eyeLen[i] * eyeV[i] * (0.4 + 0.6 * open);
+        } else if (kind === 6) {
+          y = mix(lidShut(x), lidTop(x), open) - eyeV[i];
+        } else if (kind === 7) {
+          const t = eyeY[i];
+          y = mix(mix(lidShut(0.84), 0.01, t), mix(lidTop(0.84), -0.25, t), open) - eyeV[i];
+        } else {
+          y -= 0.035 * open;
+        }
+        eyePt.x = cx + x * eyeR;
+        eyePt.y = cy + (y + 0.14) * eyeR;
+        eyePt.z = eyeZ[i];
+        eyePt.c = eyeCol[i];
+      }
+
+      function eyeOpenness() {
+        const u = elapsed - T_LETTER_END;
+        const blink = soft(11.0, 11.22, u) * (1 - soft(11.28, 11.6, u));
+        return soft(6.8, 8.8, u) * (1 - blink);
+      }
+
+      const mixColor = (a, b, t) => packABGR(
+        mix(a & 255, b & 255, t) | 0, mix((a >> 8) & 255, (b >> 8) & 255, t) | 0, mix((a >> 16) & 255, (b >> 16) & 255, t) | 0);
+
+      function outroParticle(i, open) {
+        const u = elapsed - T_LETTER_END;
+        const d = phase[i] / 6.283;
+        const isPaper = i % 3 === 0;
+        const k = isPaper ? 1 : eShade[i];
+        const red = i % 5 === 0 ? 1 : 0.99;
+        let x, y, z = -0.3, hidden = false;
+        let c = rgb(Math.min(255, 232 * Math.min(1.1, k) * red), Math.min(255, 216 * Math.min(1.1, k)), Math.min(255, 214 * Math.min(1.1, k)), 1);
+
+        if (isPaper) {
+          x = rect.x + (px[i] - letterBox.x) / letterBox.w * rect.w;
+          y = rect.y + (py[i] - letterBox.y) / letterBox.h * rect.h;
+          hidden = y > pocket(x);
+        } else {
+          const back = soft(d * 0.5, 1.2 + d * 0.5, u);
+          let tx = ex[i], ty = ey[i];
+          const fv = eFlap[i];
+          z = -0.5;
+          if (fv >= 0) {
+            const flapOpen = 1 - soft(1.8, 3.0, u);
+            ty = env.y + fv * env.h * 0.58 * (1 - 2 * flapOpen);
+            z = flapOpen < 0.5 ? -0.6 : 0.2;
+          }
+          x = mix(px[i], tx, back); y = mix(py[i], ty, back);
+        }
+
+        const toEye = soft(3.6 + d * 0.8, 5.3 + d * 0.8, u);
+        if (toEye > 0) {
+          eyeParticle(i, open);
+          const swirl = Math.sin(toEye * Math.PI) * 34;
+          x = mix(x, eyePt.x, toEye) + Math.cos(phase[i] * 3 + u * 2) * swirl;
+          y = mix(y, eyePt.y, toEye) + Math.sin(phase[i] * 3 + u * 2) * swirl;
+          z = eyePt.z;
+          c = mixColor(c, eyePt.hidden ? BG_COL32 : eyePt.c, toEye);
+          hidden = eyePt.hidden && toEye > 0.98;
+          if (eyePt.hidden) z = 1;
+        }
+
+        const away = soft(13.0 + d * 0.8, 14.2 + d * 0.8, u);
+        if (away > 0) {
+          const drift = Math.sin(elapsed * 3.5 + phase[i]) * 18 * away;
+          x = mix(x, sx[i] + drift, away);
+          y = mix(y, sy[i], away);
+          c = mixColor(c, col32[i], away);
+          hidden = false;
+        }
+
+        part.x = x; part.y = y; part.z = hidden ? 5 : z; part.c = c;
+      }
+
+      /* 8c. GÖZÜN ÜSTÜNDEKİ YAZI */
+      function drawEyeText() {
+        const u = elapsed - T_LETTER_END;
+        const a = soft(7.2, 8.8, u) * (1 - soft(12.6, 13.6, u));
+        if (a <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const fs = Math.max(18, Math.min(30, W * 0.052));
+        ctx.font = `italic ${fs}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = "#f6e4e6";
+        ctx.shadowColor = "rgba(255,120,140,.65)"; ctx.shadowBlur = 16;
+        const lines = wrapText(ctx, "o güzel gözün bana hep baksın istiyorum", W * 0.86);
+        const lastY = Math.max(68 + (lines.length - 1) * fs * 1.35, cy - eyeR * 1.12);
+        lines.forEach((l, i) => ctx.fillText(l, cx, lastY - (lines.length - 1 - i) * fs * 1.35));
+        ctx.restore();
+      }
+
+      /* 8d. CAM KENARINDAKİ ÇİFT (arkadan) */
+      function shape(d, fill) { ctx.fillStyle = fill; ctx.fill(new Path2D(d)); }
+      function line(d, color, width) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(new Path2D(d)); }
+      const frac = (v) => v - Math.floor(v);
+      const noise = (i, k) => frac(Math.sin(i * 127.1 + k * 311.7) * 43758.5453);
+
+      function drawSnow(x0, y0, w, h) {
+        for (let i = 0; i < 260; i++) {
+          const depth = noise(i, 1);
+          const y = y0 + frac(noise(i, 2) + elapsed * (0.025 + depth * 0.06)) * h;
+          const x = x0 + frac(noise(i, 3) + Math.sin(elapsed * 0.7 + i) * (0.006 + depth * 0.012)) * w;
+          ctx.fillStyle = "rgba(240,246,255," + (0.3 + depth * 0.65) + ")";
+          ctx.beginPath(); ctx.arc(x, y, 0.8 + depth * depth * 3.2, 0, 7); ctx.fill();
+        }
+      }
+
+      function drawOutside(L, R, T, B) {
+        const sky = ctx.createLinearGradient(0, T, 0, B);
+        sky.addColorStop(0, "#0b1430"); sky.addColorStop(0.65, "#2b416b"); sky.addColorStop(1, "#6a7fa6");
+        ctx.fillStyle = sky; ctx.fillRect(L, T, R - L, B - T);
+        const moon = ctx.createRadialGradient(R - 80, T + 80, 6, R - 80, T + 80, 90);
+        moon.addColorStop(0, "rgba(255,248,225,1)"); moon.addColorStop(0.24, "rgba(255,248,225,.9)");
+        moon.addColorStop(0.3, "rgba(220,230,255,.22)"); moon.addColorStop(1, "rgba(220,230,255,0)");
+        ctx.fillStyle = moon; ctx.fillRect(L, T, R - L, B - T);
+        for (let i = 0, x = L - 20; x < R; i++) {
+          const w = 58 + noise(i, 4) * 46, top = B - 125 - noise(i, 5) * 80;
+          ctx.fillStyle = "#131d38"; ctx.fillRect(x, top, w - 6, B - top);
+          shape(`M${x - 6} ${top} L${x + w / 2 - 3} ${top - 34} L${x + w} ${top} Z`, "#c9d6ee");
+          for (let k = 0; k < 6; k++) {
+            if (noise(i * 7 + k, 6) < 0.45) continue;
+            ctx.fillStyle = "rgba(255,196,110,.85)";
+            ctx.fillRect(x + 10 + (k % 2) * (w - 36), top + 16 + Math.floor(k / 2) * 30, 10, 14);
+          }
+          x += w;
+        }
+        shape(`M${L} ${B - 42} Q${L / 2} ${B - 74} 0 ${B - 46} T${R} ${B - 52} L${R} ${B} L${L} ${B} Z`, "#b9c8e4");
+      }
+
+      function drawMug(x, y) {
+        line(`M${x + 15} ${y - 10} C${x + 36} ${y - 10} ${x + 34} ${y + 16} ${x + 14} ${y + 13}`, "#e9dccb", 6);
+        shape(`M${x - 18} ${y - 20} L${x + 18} ${y - 20} L${x + 15} ${y + 18} Q${x} ${y + 27} ${x - 15} ${y + 18} Z`, "#f1e6d6");
+        shape(`M${x - 18} ${y - 20} a18 5 0 1 0 36 0 a18 5 0 1 0 -36 0`, "#3b2014");
+        ctx.lineCap = "round";
+        for (let i = 0; i < 3; i++) {
+          const sx0 = x - 9 + i * 9, s = Math.sin(elapsed * 1.6 + i * 2.1) * 9;
+          line(`M${sx0} ${y - 28} C${sx0 + s} ${y - 45} ${sx0 - s} ${y - 58} ${sx0 + s * 0.6} ${y - 78}`, "rgba(255,240,230,.32)", 3);
+        }
+      }
+
+      function drawBoy() {
+        shape("M22 600 L134 600 L130 830 L86 830 L78 660 L70 830 L26 830 Z", "#10131f");
+        shape("M50 392 C20 400 0 418 2 455 L18 610 Q78 632 138 610 L154 455 C156 418 136 400 106 392 Z", "#222b40");
+        line("M106 392 C136 400 156 418 154 455 L138 610", "rgba(160,190,240,.45)", 2.5);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        line("M134 424 L170 525 L196 470", "#2a3550", 34);
+        drawMug(204, 446);
+        shape("M181 458 q10 -16 27 -8 q10 10 -4 19 q-16 8 -23 -11 Z", "#c9957a");
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        line("M28 426 L4 538 L-78 577", "rgba(160,190,240,.4)", 35);
+        line("M28 426 L4 538 L-78 577", "#2a3550", 31);
+        shape("M-72 565 C-88 560 -104 564 -112 571 Q-116 576 -108 577 L-96 576 Q-112 582 -106 586 L-92 584 Q-104 592 -96 594 C-86 594 -74 592 -68 589 Z", "#c9957a");
+        shape("M60 350 L96 350 L98 398 Q78 408 58 398 Z", "#b98770");
+        ctx.save();
+        ctx.translate(78, 385); ctx.scale(1.22, 1.22); ctx.translate(-78, -385);
+        const hairPath = "M78 281 C66 264 36 272 36 308 C36 330 44 347 58 356 Q68 350 78 358 Q88 350 98 356 C112 347 120 330 120 308 C120 272 90 264 78 281 Z";
+        shape(hairPath, "#08080a");
+        line(hairPath, "rgba(150,170,215,.45)", 1.2);
+        line("M78 282 Q76 290 78 301", "#4a3a38", 1.6);
+        ctx.restore();
+      }
+
+      function drawGirl() {
+        shape("M-128 600 L-32 600 L-34 830 L-74 830 L-80 680 L-86 830 L-126 830 Z", "#141019");
+        shape("M-102 425 C-132 432 -146 450 -142 480 L-124 560 L-138 624 Q-80 646 -22 624 L-36 560 L-18 480 C-14 450 -28 432 -58 425 Z", "#6e1b2e");
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        line("M-130 460 L-170 548 L-197 500", "#7c2236", 28);
+        drawMug(-205, 476);
+        shape("M-182 488 q-10 -16 -27 -8 q-10 10 4 19 q16 8 23 -11 Z", "#d8a78c");
+        const s = Math.sin(elapsed * 0.9) * 2.5;
+        const hair = ctx.createLinearGradient(0, 330, 0, 580);
+        hair.addColorStop(0, "#050d2a"); hair.addColorStop(0.5, "#0f2466"); hair.addColorStop(1, "#08153f");
+        shape(`M-66 334 C-104 324 -128 354 -126 392 C-126 430 -146 462 -138 500 C-132 530 -146 552 ${-134 + s} 574 Q${-118 + s} 566 ${-108 + s} 584 Q${-94 + s} 570 ${-80 + s} 588 Q${-66 + s} 570 ${-52 + s} 582 Q${-42 + s} 566 ${-26 + s} 572 C-36 548 -20 526 -28 496 C-18 460 -34 432 -32 400 C-22 366 -36 340 -66 334 Z`, hair);
+        for (let i = 0; i < 17; i++) {
+          const k = i / 16, x1 = -116 + k * 78, x2 = -132 + k * 102 + s;
+          line(`M${-66 + (k - 0.5) * 16} 338 C${x1} 362 ${x1 + 14 * Math.sin(i)} 448 ${x1 - 6} 488 S${x2 + 12} 540 ${x2} ${560 + noise(i, 8) * 18}`,
+            "rgba(70,110,200," + (0.2 + noise(i, 9) * 0.3) + ")", 1.5);
+        }
+      }
+
+      function heart(x, y, r, fill) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(r, r);
+        shape("M0 0.9 C-1.5 -0.05 -0.95 -1.15 0 -0.45 C0.95 -1.15 1.5 -0.05 0 0.9 Z", fill);
+        ctx.restore();
+      }
+
+      function drawTitle(windowTop, header) {
+        const fs = Math.max(18, header * 0.18);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `italic ${fs}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = "#f6e4e6";
+        ctx.fillText("iyi ki varsın", cx, Math.max(fs, windowTop - header * 0.66));
+        const beat = 1 + Math.max(0, Math.sin(elapsed * 3.2)) * 0.05;
+        const r = header * 0.2 * beat, y = windowTop - header * 0.27;
+        heart(cx, y, r, "#7a0f26");
+        heart(cx, y - r * 0.01, r * 0.62, "#050305");
+      }
+
+      function drawCouple() {
+        const a = soft(T_COUPLE, T_COUPLE + 3, elapsed);
+        if (a <= 0) return;
+        const header = Math.min(200, H * 0.3);
+        const s = Math.min(W / 520, (H - header) / 688);
+        const half = Math.max(240, Math.min(390, W / s * 0.46)), L = -half, R = half, T = 110, B = 640;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.save();
+        ctx.fillStyle = "#150c10"; ctx.fillRect(0, 0, W, H);
+        ctx.translate(cx, H - 760 * s); ctx.scale(s, s);
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(L, T, R - L, B - T); ctx.clip();
+        drawOutside(L, R, T, B);
+        drawSnow(L, T, R - L, B - T);
+        ctx.restore();
+
+        ctx.strokeStyle = "#46302a"; ctx.lineWidth = 16; ctx.strokeRect(L, T, R - L, B - T);
+        ctx.fillStyle = "#46302a";
+        ctx.fillRect(-4, T, 8, B - T); ctx.fillRect(L, T + 170, R - L, 7);
+        shape(`M${L} ${B - 7} Q${L / 2} ${B - 22} 0 ${B - 11} T${R} ${B - 10} L${R} ${B} L${L} ${B} Z`, "#e8eefb");
+        ctx.fillStyle = "#5a3b30"; ctx.fillRect(L - 18, B, R - L + 36, 18);
+        for (const side of [-1, 1]) {
+          const e = side * (half + 26);
+          shape(`M${e} 80 L${e - side * 74} 80 C${e - side * 60} 300 ${e - side * 20} 420 ${e - side * 48} 500 C${e - side * 62} 600 ${e - side * 40} 700 ${e - side * 56} 830 L${e + side * 40} 830 L${e + side * 40} 80 Z`, "#3d0e1c");
+        }
+        ctx.fillStyle = "#24140f"; ctx.fillRect(L - 60, 72, R - L + 120, 12);
+
+        ctx.save(); ctx.translate(0, -12); drawGirl(); ctx.restore();
+        drawBoy();
+        ctx.restore();
+        drawTitle(H - 688 * s, header);
+        ctx.restore();
+      }
+
+      /* =========================================================
+       * 9. 3D CAMERA & NATURAL PHONE-LIKE DRAG
+       * ========================================================= */
+      let yaw = 0.25, pitch = 0.42, zoom = 1.0;
+      let velYaw = 0, velPitch = 0;
+      let dragging = false, lastX = 0, lastY = 0;
+      let pinchDist = 0;
+
+      function resetCamera() {
+        yaw = 0.25;
+        pitch = 0.42;
+        zoom = 1.0;
+        velYaw = 0;
+        velPitch = 0;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        velYaw = 0;
+        velPitch = 0;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        const sens = 0.0065;
+        yaw += dx * sens;
+        pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * sens));
+        velYaw = dx * sens * 0.55;
+        velPitch = -dy * sens * 0.55;
+      });
+
+      let downX = 0, downY = 0;
+      canvas.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
+      canvas.addEventListener("pointerup", (e) => {
+        if (elapsed > 12.4 && elapsed < T_LETTER_END && Math.hypot(e.clientX - downX, e.clientY - downY) < 10) {
+          elapsed = T_LETTER_END; paused = false;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.65, Math.min(2.1, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pinchDist > 0) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const d = Math.hypot(dx, dy);
+          zoom = Math.max(0.65, Math.min(2.1, zoom * (d / pinchDist)));
+          pinchDist = d;
+        }
+      }, { passive: true });
+
+      /* =========================================================
+       * 10. MAIN RENDER LOOP
+       * ========================================================= */
+      let elapsed = 0;
+      let paused = false;
+      let lastTime = performance.now();
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) * 0.001);
+        lastTime = now;
+        if (!paused) elapsed += dt;
+
+        if (!dragging) {
+          yaw += velYaw;
+          pitch = Math.max(-1.1, Math.min(1.1, pitch + velPitch));
+          velYaw *= 0.92;
+          velPitch *= 0.92;
+          if (elapsed > T_BOUQUET_END) {
+            yaw += dt * 0.14;
+          }
+        }
+
+        ctx.fillStyle = "#030305";
+        ensurePixelBuffer();
+        buf32.fill(BG_COL32);
+        zBuf.fill(999);
+
+        const toBouquet  = easeInOutCubic((elapsed - T_STREAM_PEAK) / (T_BOUQUET_END - T_STREAM_PEAK));
+        const open = eyeOpenness();
+
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+        const scale3D = Math.min(W, H) * 0.255 * zoom;
+        const fov = 4.2;
+        const isPure3D = elapsed >= T_BOUQUET_END;
+        const dpr = DPR;
+        const maxX = bufW - 1;
+        const maxY = bufH - 1;
+
+        if (elapsed > T_COUPLE + 3) {
+          drawCouple();
+          requestAnimationFrame(render);
+          return;
+        }
+
+        updatePaperRect();
+
+        for (let i = 0; i < N; i++) {
+          let x = 0, y = 0, z = 0, sz = 1.6, c32 = col32[i];
+
+          if (!isPure3D && elapsed < T_LETTER_END) {
+            letterParticle(i);
+            x = part.x; y = part.y; z = part.z; c32 = part.c; sz = 1.5;
+            if (z > 4) continue;
+          } else if (elapsed < T_STREAM_PEAK) {
+            outroParticle(i, open);
+            x = part.x; y = part.y; z = part.z; c32 = part.c; sz = 1.5;
+            if (z > 4) continue;
+          } else if (!isPure3D) {
+            const tx = sx[i] + Math.sin(elapsed * 3.5 + phase[i]) * 18 * (1 - toBouquet);
+            const ty = sy[i];
+            const rx = bx[i] * cosY - bz[i] * sinY;
+            const rz1 = bx[i] * sinY + bz[i] * cosY;
+            const ry = by[i] * cosX - rz1 * sinX;
+            const rz = by[i] * sinX + rz1 * cosX;
+            const persp = fov / (fov + rz + 0.4);
+            const fx = cx + rx * scale3D * persp;
+            const fy = cy + ry * scale3D * persp + 10;
+            x = tx + (fx - tx) * toBouquet;
+            y = ty + (fy - ty) * toBouquet;
+            z = rz;
+            sz = 1.45 + (bsz[i] * persp - 1.45) * toBouquet;
+          } else {
+            const floatY = Math.sin(elapsed * 1.15) * 0.025;
+            const rx = bx[i] * cosY - bz[i] * sinY;
+            const rz1 = bx[i] * sinY + bz[i] * cosY;
+            const ry = (by[i] + floatY) * cosX - rz1 * sinX;
+            const rz = (by[i] + floatY) * sinX + rz1 * cosX;
+            const persp = fov / (fov + rz + 0.4);
+            x = cx + rx * scale3D * persp;
+            y = cy + ry * scale3D * persp + 10;
+            z = rz;
+            sz = bsz[i] * persp;
+          }
+
+          const pxI = (x * dpr) | 0;
+          const pyI = (y * dpr) | 0;
+          if (pxI < 0 || pyI < 0 || pxI > maxX || pyI > maxY) continue;
+
+          const pIdx = pyI * bufW + pxI;
+          if (z < zBuf[pIdx]) {
+            zBuf[pIdx] = z;
+            buf32[pIdx] = c32;
+            if (sz > 1.32 && pxI < maxX && pyI < maxY) {
+              const pR = pIdx + 1;
+              const pD = pIdx + bufW;
+              const pRD = pD + 1;
+              if (z <= zBuf[pR])  { zBuf[pR]  = z; buf32[pR]  = c32; }
+              if (z <= zBuf[pD])  { zBuf[pD]  = z; buf32[pD]  = c32; }
+              if (z <= zBuf[pRD]) { zBuf[pRD] = z; buf32[pRD] = c32; }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        drawAmbientPetals(paused ? 0 : dt, elapsed);
+        drawLetterScene();
+        drawEyeText();
+        drawCouple();
+
+        requestAnimationFrame(render);
+      }
+
+      /* =========================================================
+       * 11. MINIMAL UI CONTROLS
+       * ========================================================= */
+      const replayBtn = document.getElementById("replayBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const musicBtn = document.getElementById("musicBtn");
+      const bgMusic = document.getElementById("bgMusic");
+      let musicStarted = false;
+
+      function updateMusicUI() {
+        musicBtn.textContent = bgMusic.paused ? "🔇 Müzik" : "🎵 Müzik";
+      }
+
+      function tryStartMusic() {
+        if (musicStarted) return;
+        bgMusic.play().then(() => {
+          musicStarted = true;
+          updateMusicUI();
+        }).catch(() => {});
+      }
+
+      musicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          bgMusic.play().then(() => {
+            musicStarted = true;
+            updateMusicUI();
+          }).catch(() => {});
+        } else {
+          bgMusic.pause();
+          updateMusicUI();
+        }
+      });
+
+      // Tarayıcı otomatik çalmayı engellediği için ilk dokunuşta başlat
+      window.addEventListener("pointerdown", tryStartMusic, { once: true });
+
+      replayBtn.addEventListener("click", () => {
+        elapsed = 0;
+        paused = false;
+        pauseBtn.textContent = "⏸ Duraklat";
+        resetCamera();
+      });
+
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "▶ Devam" : "⏸ Duraklat";
+      });
+
+      window.addEventListener("resize", resize);
+      build3DBouquet();
+      for (let i = 0; i < Math.floor(N * 0.78); i++) {
+        const c = col32[i], light = Math.max(0.72, Math.min(1.4, 1.04 - by[i] * 0.45 + Math.sin(phase[i]) * 0.08));
+        const f = (v) => Math.min(255, v * light) | 0;
+        col32[i] = packABGR(f(c & 255), f((c >> 8) & 255), f((c >> 16) & 255));
+      }
+      resize();
+      initPetals();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
